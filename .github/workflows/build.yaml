@@ -12,11 +12,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download ScriptHookV SDK
+      - name: Fetch ScriptHookV SDK via Git
         run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/scripthookvdotnet/scripthookvdotnet.git temp_shvdn
+          cd temp_shvdn
+          git sparse-checkout set sdk
+          cd ..
           mkdir SDK
-          curl -L -o sdk.zip "https://github.com/crosire/scripthookvdotnet/raw/main/sdk/ScriptHookV_SDK_1.0.617.1a.zip"
-          tar -xf sdk.zip -C SDK
+          xcopy /E /I /Y temp_shvdn\sdk SDK
         shell: cmd
 
       - name: Setup MSVC
