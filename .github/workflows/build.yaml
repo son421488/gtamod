@@ -17,85 +17,216 @@ jobs:
         with:
           arch: x64
 
-      - name: Generate ScriptHookV SDK
+      - name: Generate Complete Standalone SDK
+        shell: python
         run: |
-          mkdir SDK\inc
-          mkdir SDK\lib
+          import os
+          os.makedirs("SDK/inc", exist_ok=True)
+          os.makedirs("SDK/lib", exist_ok=True)
 
-          echo #pragma once > SDK\inc\main.h
-          echo #include ^<windows.h^> >> SDK\inc\main.h
-          echo #define IMPORT __declspec(dllimport) >> SDK\inc\main.h
-          echo typedef void(*KeyboardHandler)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL); >> SDK\inc\main.h
-          echo IMPORT void scriptRegister(HMODULE module, void(*LP_SCRIPT_MAIN)()); >> SDK\inc\main.h
-          echo IMPORT void scriptRegisterAdditionalThread(HMODULE module, void(*LP_SCRIPT_MAIN)()); >> SDK\inc\main.h
-          echo IMPORT void scriptUnregister(HMODULE module); >> SDK\inc\main.h
-          echo IMPORT void scriptUnregister(void(*LP_SCRIPT_MAIN)()); >> SDK\inc\main.h
-          echo IMPORT void nativeInit(UINT64 hash); >> SDK\inc\main.h
-          echo IMPORT void nativePush64(UINT64 val); >> SDK\inc\main.h
-          echo IMPORT PUINT64 nativeCall(); >> SDK\inc\main.h
-          echo static void WAIT(DWORD time) { scriptWait(time); } >> SDK\inc\main.h
-          echo IMPORT void scriptWait(DWORD time); >> SDK\inc\main.h
-          echo IMPORT void keyboardHandlerRegister(KeyboardHandler handler); >> SDK\inc\main.h
-          echo IMPORT void keyboardHandlerUnregister(KeyboardHandler handler); >> SDK\inc\main.h
-          echo IMPORT int getGameVersion(); >> SDK\inc\main.h
-          echo IMPORT BYTE *getScriptHandleBaseAddress(int handle); >> SDK\inc\main.h
-          echo IMPORT int worldGetAllVehicles(int *arr, int arrSize); >> SDK\inc\main.h
-          echo IMPORT int worldGetAllPeds(int *arr, int arrSize); >> SDK\inc\main.h
-          echo IMPORT int worldGetAllObjects(int *arr, int arrSize); >> SDK\inc\main.h
-          echo IMPORT int worldGetAllPickups(int *arr, int arrSize); >> SDK\inc\main.h
+          with open("SDK/inc/main.h", "w") as f:
+              f.write("""#pragma once
+          #include <windows.h>
+          #define IMPORT __declspec(dllimport)
+          typedef void(*KeyboardHandler)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL);
+          IMPORT void scriptRegister(HMODULE module, void(*LP_SCRIPT_MAIN)());
+          IMPORT void scriptRegisterAdditionalThread(HMODULE module, void(*LP_SCRIPT_MAIN)());
+          IMPORT void scriptUnregister(HMODULE module);
+          IMPORT void scriptUnregister(void(*LP_SCRIPT_MAIN)());
+          IMPORT void nativeInit(UINT64 hash);
+          IMPORT void nativePush64(UINT64 val);
+          IMPORT PUINT64 nativeCall();
+          IMPORT void scriptWait(DWORD time);
+          static void WAIT(DWORD time) { scriptWait(time); }
+          IMPORT void keyboardHandlerRegister(KeyboardHandler handler);
+          IMPORT void keyboardHandlerUnregister(KeyboardHandler handler);
+          IMPORT int getGameVersion();
+          IMPORT BYTE *getScriptHandleBaseAddress(int handle);
+          IMPORT int worldGetAllVehicles(int *arr, int arrSize);
+          IMPORT int worldGetAllPeds(int *arr, int arrSize);
+          IMPORT int worldGetAllObjects(int *arr, int arrSize);
+          IMPORT int worldGetAllPickups(int *arr, int arrSize);
+          """)
 
-          echo #pragma once > SDK\inc\types.h
-          echo #include ^<windows.h^> >> SDK\inc\types.h
-          echo typedef DWORD Void; >> SDK\inc\types.h
-          echo typedef int Any; >> SDK\inc\types.h
-          echo typedef unsigned int uint; >> SDK\inc\types.h
-          echo typedef int Hash; >> SDK\inc\types.h
-          echo typedef int BOOL; >> SDK\inc\types.h
-          echo typedef int Entity; >> SDK\inc\types.h
-          echo typedef int Player; >> SDK\inc\types.h
-          echo typedef int FireId; >> SDK\inc\types.h
-          echo typedef int Ped; >> SDK\inc\types.h
-          echo typedef int Vehicle; >> SDK\inc\types.h
-          echo typedef int Cam; >> SDK\inc\types.h
-          echo typedef int CarGenerator; >> SDK\inc\types.h
-          echo typedef int Group; >> SDK\inc\types.h
-          echo typedef int Train; >> SDK\inc\types.h
-          echo typedef int Pickup; >> SDK\inc\types.h
-          echo typedef int Object; >> SDK\inc\types.h
-          echo typedef int Weapon; >> SDK\inc\types.h
-          echo typedef int Interior; >> SDK\inc\types.h
-          echo typedef int Blip; >> SDK\inc\types.h
-          echo typedef int Texture; >> SDK\inc\types.h
-          echo typedef int TextureDict; >> SDK\inc\types.h
-          echo typedef int CoverPoint; >> SDK\inc\types.h
-          echo typedef int Camera; >> SDK\inc\types.h
-          echo typedef int TaskSequence; >> SDK\inc\types.h
-          echo typedef int ColourIndex; >> SDK\inc\types.h
-          echo typedef int Sphere; >> SDK\inc\types.h
-          echo typedef int ScrHandle; >> SDK\inc\types.h
-          echo typedef struct { float x; DWORD _paddingx; float y; DWORD _paddingy; float z; DWORD _paddingz; } Vector3; >> SDK\inc\types.h
+          with open("SDK/inc/types.h", "w") as f:
+              f.write("""#pragma once
+          #include <windows.h>
+          typedef DWORD Void;
+          typedef int Any;
+          typedef unsigned int uint;
+          typedef int Hash;
+          typedef int BOOL;
+          typedef int Entity;
+          typedef int Player;
+          typedef int FireId;
+          typedef int Ped;
+          typedef int Vehicle;
+          typedef int Cam;
+          typedef int CarGenerator;
+          typedef int Group;
+          typedef int Train;
+          typedef int Pickup;
+          typedef int Object;
+          typedef int Weapon;
+          typedef int Interior;
+          typedef int Blip;
+          typedef int Texture;
+          typedef int TextureDict;
+          typedef int CoverPoint;
+          typedef int Camera;
+          typedef int TaskSequence;
+          typedef int ColourIndex;
+          typedef int Sphere;
+          typedef int ScrHandle;
+          typedef struct { float x; DWORD _paddingx; float y; DWORD _paddingy; float z; DWORD _paddingz; } Vector3;
+          """)
 
-          curl -L -f -o SDK\inc\natives.h "https://raw.githubusercontent.com/crosire/scripthookvdotnet/main/source/sdk/inc/natives.h"
+          with open("SDK/inc/natives.h", "w") as f:
+              f.write("""#pragma once
+          #include "types.h"
+          #include "main.h"
+          #include <cstring>
 
-          echo LIBRARY ScriptHookV.dll > SDK\lib\ScriptHookV.def
-          echo EXPORTS >> SDK\lib\ScriptHookV.def
-          echo scriptRegister >> SDK\lib\ScriptHookV.def
-          echo scriptRegisterAdditionalThread >> SDK\lib\ScriptHookV.def
-          echo scriptUnregister >> SDK\lib\ScriptHookV.def
-          echo nativeInit >> SDK\lib\ScriptHookV.def
-          echo nativePush64 >> SDK\lib\ScriptHookV.def
-          echo nativeCall >> SDK\lib\ScriptHookV.def
-          echo scriptWait >> SDK\lib\ScriptHookV.def
-          echo keyboardHandlerRegister >> SDK\lib\ScriptHookV.def
-          echo keyboardHandlerUnregister >> SDK\lib\ScriptHookV.def
-          echo getGameVersion >> SDK\lib\ScriptHookV.def
-          echo getScriptHandleBaseAddress >> SDK\lib\ScriptHookV.def
-          echo worldGetAllVehicles >> SDK\lib\ScriptHookV.def
-          echo worldGetAllPeds >> SDK\lib\ScriptHookV.def
-          echo worldGetAllObjects >> SDK\lib\ScriptHookV.def
-          echo worldGetAllPickups >> SDK\lib\ScriptHookV.def
-          lib /def:SDK\lib\ScriptHookV.def /out:SDK\lib\ScriptHookV.lib /machine:x64
-        shell: cmd
+          template<typename T>
+          static void nativePush(T val) {
+              UINT64 val64 = 0;
+              if (sizeof(T) > sizeof(UINT64)) return;
+              memcpy(&val64, &val, sizeof(T));
+              nativePush64(val64);
+          }
+
+          template<typename R, typename... Args>
+          static R invoke(UINT64 hash, Args... args) {
+              nativeInit(hash);
+              (nativePush(args), ...);
+              return *reinterpret_cast<R*>(nativeCall());
+          }
+
+          template<typename... Args>
+          static void invokeVoid(UINT64 hash, Args... args) {
+              nativeInit(hash);
+              (nativePush(args), ...);
+              nativeCall();
+          }
+
+          namespace PLAYER {
+              static Player PLAYER_ID() { return invoke<Player>(0x4F8644AF03D0E0D6); }
+              static Ped PLAYER_PED_ID() { return invoke<Ped>(0xD80958FC74E988A6); }
+              static void SET_PLAYER_WANTED_LEVEL(Player p, int lvl, BOOL disableNoMission) { invokeVoid(0x39FF19C64EF7DA5B, p, lvl, disableNoMission); }
+              static void SET_PLAYER_WANTED_LEVEL_NOW(Player p, BOOL p1) { invokeVoid(0xE0A7D1E497FFCD6F, p, p1); }
+          }
+          namespace ENTITY {
+              static BOOL DOES_ENTITY_EXIST(Entity e) { return invoke<BOOL>(0x7239B21A38F536BA, e); }
+              static BOOL IS_ENTITY_DEAD(Entity e) { return invoke<BOOL>(0x5F9532F3B5CC2551, e); }
+              static Hash GET_ENTITY_MODEL(Entity e) { return invoke<Hash>(0x9F47B058362C84B5, e); }
+              static Vector3 GET_ENTITY_COORDS(Entity e, BOOL alive) { return invoke<Vector3>(0x3FEF770D40960D5A, e, alive); }
+              static void SET_ENTITY_COORDS(Entity e, float x, float y, float z, BOOL xAxis, BOOL yAxis, BOOL zAxis, BOOL clearArea) { invokeVoid(0x06843DA7060A026B, e, x, y, z, xAxis, yAxis, zAxis, clearArea); }
+              static float GET_ENTITY_HEADING(Entity e) { return invoke<float>(0xE83D4F9BA2A38914, e); }
+              static float GET_ENTITY_SPEED(Entity e) { return invoke<float>(0xD5037BA82E12416F, e); }
+              static Vector3 GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(Entity e, float ox, float oy, float oz) { return invoke<Vector3>(0x1899F328B0E12848, e, ox, oy, oz); }
+              static int GET_ENTITY_HEALTH(Entity e) { return invoke<int>(0xEEF059FAD016D209, e); }
+              static int GET_ENTITY_MAX_HEALTH(Entity e) { return invoke<int>(0x15D757606D170C3C, e); }
+              static void SET_ENTITY_HEALTH(Entity e, int h) { invokeVoid(0x6B76DC1F3AE6E6A3, e, h, 0); }
+              static void DELETE_ENTITY(Entity* e) { invokeVoid(0xAE3CBE5BF394C9C9, e); }
+          }
+          namespace PED {
+              static BOOL IS_PED_IN_ANY_VEHICLE(Ped p, BOOL atGetIn) { return invoke<BOOL>(0x997ABD671D25CA0B, p, atGetIn); }
+              static Vehicle GET_VEHICLE_PED_IS_IN(Ped p, BOOL lastVehicle) { return invoke<Vehicle>(0x9A9112A0FE9A4713, p, lastVehicle); }
+              static void SET_PED_ARMOUR(Ped p, int amount) { invokeVoid(0xCEA04D83135264CC, p, amount); }
+              static void CLEAR_ALL_PED_PROPS(Ped p) { invokeVoid(0xCD8A7537A9B52F06, p); }
+              static void SET_PED_COMPONENT_VARIATION(Ped p, int compId, int drawId, int texId, int palId) { invokeVoid(0x262B14F48D29DE80, p, compId, drawId, texId, palId); }
+              static void SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE(Ped p, int state) { invokeVoid(0x7A6535691B477C48, p, state); }
+              static Ped CREATE_PED(int pedType, Hash modelHash, float x, float y, float z, float heading, BOOL isNetwork, BOOL bScriptHostPed) { return invoke<Ped>(0xD49F9B0955C367DE, pedType, modelHash, x, y, z, heading, isNetwork, bScriptHostPed); }
+              static void SET_PED_AS_GROUP_MEMBER(Ped p, int groupId) { invokeVoid(0x9F3480FE65DB31B5, p, groupId); }
+              static int GET_PLAYER_GROUP(Player p) { return invoke<int>(0x0D127585F77030AF, p); }
+              static void SET_PED_RELATIONSHIP_GROUP_HASH(Ped p, Hash hash) { invokeVoid(0xC80A74AC829DDD92, p, hash); }
+          }
+          namespace VEHICLE {
+              static Vehicle CREATE_VEHICLE(Hash modelHash, float x, float y, float z, float heading, BOOL isNetwork, BOOL netMissionEntity) { return invoke<Vehicle>(0xAF35D0D2583051B0, modelHash, x, y, z, heading, isNetwork, netMissionEntity, false); }
+              static void SET_VEHICLE_ON_GROUND_PROPERLY(Vehicle v) { invoke<BOOL>(0x49733E92263139D1, v, 5.0f); }
+              static void SET_VEHICLE_FIXED(Vehicle v) { invokeVoid(0x115722B1B9C14C1C, v); }
+              static void SET_VEHICLE_ENGINE_ON(Vehicle v, BOOL value, BOOL instantly, BOOL noAutoTurnOn) { invokeVoid(0x2497C4717C8B881E, v, value, instantly, noAutoTurnOn); }
+              static void SET_VEHICLE_DOORS_LOCKED(Vehicle v, int doorLockStatus) { invokeVoid(0xB664292EAECF7FA6, v, doorLockStatus); }
+              static void SET_VEHICLE_INDICATOR_LIGHTS(Vehicle v, int turnSignal, BOOL toggle) { invokeVoid(0xB5D45264751B7DF0, v, turnSignal, toggle); }
+              static void DELETE_VEHICLE(Vehicle* v) { invokeVoid(0xEA386986E786A54F, v); }
+          }
+          namespace WEAPON {
+              static void GIVE_WEAPON_TO_PED(Ped p, Hash weaponHash, int ammoCount, BOOL isHidden, BOOL equipNow) { invokeVoid(0xBF0FD6E56C964FCB, p, weaponHash, ammoCount, isHidden, equipNow); }
+          }
+          namespace AI {
+              static void TASK_LEAVE_VEHICLE(Ped p, Vehicle v, int flags) { invokeVoid(0xD3DBCE61A490BE02, p, v, flags); }
+              static void TASK_HANDS_UP(Ped p, int duration, Ped facingPed, int p3, BOOL p4) { invokeVoid(0xF2EAB31979A7F910, p, duration, facingPed, p3, p4); }
+              static void TASK_START_SCENARIO_IN_PLACE(Ped p, const char* scenarioName, int unkDelay, BOOL playEnterAnim) { invokeVoid(0x142A02425FF02BD9, p, scenarioName, unkDelay, playEnterAnim); }
+              static void CLEAR_PED_TASKS_IMMEDIATELY(Ped p) { invokeVoid(0xAAA34F8A7CB32098, p); }
+              static void TASK_COMBAT_PED(Ped p, Ped targetPed, int p2, int p3) { invokeVoid(0xF166E48407BAC484, p, targetPed, p2, p3); }
+          }
+          namespace UI {
+              static void SET_TEXT_FONT(int font) { invokeVoid(0x66E0276CC5F6B9DA, font); }
+              static void SET_TEXT_SCALE(float scale, float size) { invokeVoid(0x07C837F9A01C34C9, scale, size); }
+              static void SET_TEXT_COLOUR(int r, int g, int b, int a) { invokeVoid(0xBE6B23FFA53FB442, r, g, b, a); }
+              static void SET_TEXT_CENTRE(BOOL align) { invokeVoid(0xC02F4DBFB51D988B, align); }
+              static void SET_TEXT_DROP_SHADOW() { invokeVoid(0x1CA3E9EAC9D93E5E); }
+              static void SET_TEXT_OUTLINE() { invokeVoid(0x2513DFB0FB8400FE); }
+              static void _SET_TEXT_ENTRY(const char* type) { invokeVoid(0x25FBB336DF1804CB, type); }
+              static void _ADD_TEXT_COMPONENT_STRING(const char* text) { invokeVoid(0x6C188BE134E074AA, text); }
+              static void _DRAW_TEXT(float x, float y) { invokeVoid(0xCD015E5BB0D96A57, x, y, 0); }
+              static Blip ADD_BLIP_FOR_COORD(float x, float y, float z) { return invoke<Blip>(0x5A039BB0BCA604B6, x, y, z); }
+              static void SET_BLIP_SPRITE(Blip b, int spriteId) { invokeVoid(0xDF735600A4696DAF, b, spriteId); }
+              static void SET_BLIP_COLOUR(Blip b, int color) { invokeVoid(0x03D7FB09E75D6B7E, b, color); }
+              static void SET_BLIP_ROUTE(Blip b, BOOL enabled) { invokeVoid(0x4F7D8A9BFB0B43E9, b, enabled); }
+              static void REMOVE_BLIP(Blip* b) { invokeVoid(0x86A652570E5F25DD, b); }
+              static BOOL DOES_BLIP_EXIST(Blip b) { return invoke<BOOL>(0xA6DB27D19ECBB7DA, b); }
+          }
+          namespace GRAPHICS {
+              static void DRAW_RECT(float x, float y, float width, float height, int r, int g, int b, int a) { invokeVoid(0x3A618A217E5154F0, x, y, width, height, r, g, b, a, 0); }
+              static void DRAW_MARKER(int type, float posX, float posY, float posZ, float dirX, float dirY, float dirZ, float rotX, float rotY, float rotZ, float scaleX, float scaleY, float scaleZ, int r, int g, int b, int a, BOOL bobUpAndDown, BOOL faceCamera, int p19, BOOL rotate, const char* textureDict, const char* textureName, BOOL drawOnEnts) {
+                  invokeVoid(0x28477EC23D892089, type, posX, posY, posZ, dirX, dirY, dirZ, rotX, rotY, rotZ, scaleX, scaleY, scaleZ, r, g, b, a, bobUpAndDown, faceCamera, p19, rotate, textureDict, textureName, drawOnEnts);
+              }
+          }
+          namespace CONTROLS {
+              static void DISABLE_CONTROL_ACTION(int padIndex, int control, BOOL disable) { invokeVoid(0xFE99B66D079CF6BC, padIndex, control, disable); }
+              static BOOL IS_CONTROL_PRESSED(int padIndex, int control) { return invoke<BOOL>(0xF3A21BCD95725A4A, padIndex, control); }
+              static BOOL IS_DISABLED_CONTROL_PRESSED(int padIndex, int control) { return invoke<BOOL>(0xE2587F8CBBD87B1D, padIndex, control); }
+              static BOOL IS_DISABLED_CONTROL_JUST_PRESSED(int padIndex, int control) { return invoke<BOOL>(0x91AEF906BCA88877, padIndex, control); }
+          }
+          namespace STREAMING {
+              static BOOL IS_MODEL_IN_CDIMAGE(Hash model) { return invoke<BOOL>(0x35B9E0803292B641, model); }
+              static BOOL IS_MODEL_A_VEHICLE(Hash model) { return invoke<BOOL>(0x19AAC8F07BFEC53E, model); }
+              static void REQUEST_MODEL(Hash model) { invokeVoid(0x963D27A58DF860AC, model); }
+              static BOOL HAS_MODEL_LOADED(Hash model) { return invoke<BOOL>(0x98A4EB5D89A0C952, model); }
+              static void SET_MODEL_AS_NO_LONGER_NEEDED(Hash model) { invokeVoid(0xE532F5D78798DAAB, model); }
+          }
+          namespace GAMEPLAY {
+              static Hash GET_HASH_KEY(const char* string) { return invoke<Hash>(0xD24D37CC275948CC, string); }
+              static float GET_DISTANCE_BETWEEN_COORDS(float x1, float y1, float z1, float x2, float y2, float z2, BOOL useZ) { return invoke<float>(0xF1B760881820C952, x1, y1, z1, x2, y2, z2, useZ); }
+          }
+          namespace OBJECT {
+              static Object CREATE_OBJECT(Hash modelHash, float x, float y, float z, BOOL isNetwork, BOOL netMissionEntity, BOOL dynamic) { return invoke<Object>(0x509D5878EB39E842, modelHash, x, y, z, isNetwork, netMissionEntity, dynamic); }
+              static void DELETE_OBJECT(Object* obj) { invokeVoid(0x539E0AE3E6634B9F, obj); }
+          }
+          """)
+
+          with open("SDK/lib/ScriptHookV.def", "w") as f:
+              f.write("""LIBRARY ScriptHookV.dll
+          EXPORTS
+          scriptRegister
+          scriptRegisterAdditionalThread
+          scriptUnregister
+          nativeInit
+          nativePush64
+          nativeCall
+          scriptWait
+          keyboardHandlerRegister
+          keyboardHandlerUnregister
+          getGameVersion
+          getScriptHandleBaseAddress
+          worldGetAllVehicles
+          worldGetAllPeds
+          worldGetAllObjects
+          worldGetAllPickups
+          """)
+
+          os.system("lib /def:SDK/lib/ScriptHookV.def /out:SDK/lib/ScriptHookV.lib /machine:x64")
 
       - name: Compile ASI
         run: |
