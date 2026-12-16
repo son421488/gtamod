@@ -1,0 +1,28 @@
+name: Build GTA5 Enhanced RP ASI
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile ASI
+        run: |
+          cl /O2 /LD /EHsc /std:c++17 /I"SDK/inc" main.cpp SDK/lib/ScriptHookV.lib /Fe:"GTA5_Enhanced_RP.asi"
+
+      - name: Upload ASI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA5_Enhanced_RP
+          path: GTA5_Enhanced_RP.asi
