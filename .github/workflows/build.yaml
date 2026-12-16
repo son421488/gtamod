@@ -12,6 +12,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Download ScriptHookV SDK
+        run: |
+          mkdir SDK
+          curl -L -o sdk.zip "https://github.com/crosire/scripthookvdotnet/raw/main/sdk/ScriptHookV_SDK_1.0.617.1a.zip"
+          tar -xf sdk.zip -C SDK
+        shell: cmd
+
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
         with:
