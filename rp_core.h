@@ -1,4 +1,9 @@
 #pragma once
+#define NOMINMAX
+#include <windows.h>
+#undef min
+#undef max
+#include <algorithm>
 #include "natives.h"
 #include "types.h"
 #include <string>
@@ -134,13 +139,11 @@ inline bool IsFreemodePed(Ped ped) {
 inline void ApplyFactionOutfit(Ped ped, FactionID fac) {
     bool isMale = (ENTITY::GET_ENTITY_MODEL(ped) == GAMEPLAY::GET_HASH_KEY("mp_m_freemode_01"));
     if (!IsFreemodePed(ped)) {
-        // Для сюжетных персонажей выдаем бронежилет/аксессуары, чтобы не сломать модель
         if (fac == FAC_LSPD || fac == FAC_FIB) PED::SET_PED_ARMOUR(ped, 100);
         ShowRPNotify("~y~Совет: ~w~Выберите MP-персонажа в Menyoo для полной формы фракции!");
         return;
     }
 
-    // Сброс аксессуаров
     PED::CLEAR_ALL_PED_PROPS(ped);
 
     switch (fac) {
@@ -192,10 +195,10 @@ inline void ApplyFactionOutfit(Ped ped, FactionID fac) {
             PED::SET_PED_COMPONENT_VARIATION(ped, 3,  isMale ? 1  : 5,  0, 0);
             break;
         case FAC_RUSSIAN_MAFIA:
-            // Стиль GTA 4: кожаная куртка / спортивный костюм / темный плащ
-            PED::SET_PED_COMPONENT_VARIATION(ped, 11, isMale ? 37 : 64, 0, 0); // Кожанка
-            PED::SET_PED_COMPONENT_VARIATION(ped, 4,  isMale ? 4  : 4,  0, 0); // Темные джинсы/брюки
-            PED::SET_PED_COMPONENT_VARIATION(ped, 6,  isMale ? 10 : 10, 0, 0); // Ботинки
+            // Стиль GTA 4: кожаная куртка / темные брюки
+            PED::SET_PED_COMPONENT_VARIATION(ped, 11, isMale ? 37 : 64, 0, 0);
+            PED::SET_PED_COMPONENT_VARIATION(ped, 4,  isMale ? 4  : 4,  0, 0);
+            PED::SET_PED_COMPONENT_VARIATION(ped, 6,  isMale ? 10 : 10, 0, 0);
             PED::SET_PED_COMPONENT_VARIATION(ped, 8,  isMale ? 15 : 15, 0, 0);
             PED::SET_PED_COMPONENT_VARIATION(ped, 3,  isMale ? 1  : 3,  0, 0);
             break;
