@@ -1,12 +1,3 @@
-#pragma once
-#define NOMINMAX
-#include <windows.h>
-#undef min
-#undef max
-#include <algorithm>
-#include "natives.h"
-#include "types.h"
-
 name: Build GTA5 Enhanced RP ASI
 
 on:
