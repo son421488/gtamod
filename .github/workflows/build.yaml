@@ -12,24 +12,95 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch ScriptHookV SDK via Git
-        run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/scripthookvdotnet/scripthookvdotnet.git temp_shvdn
-          cd temp_shvdn
-          git sparse-checkout set sdk
-          cd ..
-          mkdir SDK
-          xcopy /E /I /Y temp_shvdn\sdk SDK
-        shell: cmd
-
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
+      - name: Generate ScriptHookV SDK
+        run: |
+          mkdir SDK\inc
+          mkdir SDK\lib
+
+          echo #pragma once > SDK\inc\main.h
+          echo #include ^<windows.h^> >> SDK\inc\main.h
+          echo #define IMPORT __declspec(dllimport) >> SDK\inc\main.h
+          echo typedef void(*KeyboardHandler)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL); >> SDK\inc\main.h
+          echo IMPORT void scriptRegister(HMODULE module, void(*LP_SCRIPT_MAIN)()); >> SDK\inc\main.h
+          echo IMPORT void scriptRegisterAdditionalThread(HMODULE module, void(*LP_SCRIPT_MAIN)()); >> SDK\inc\main.h
+          echo IMPORT void scriptUnregister(HMODULE module); >> SDK\inc\main.h
+          echo IMPORT void scriptUnregister(void(*LP_SCRIPT_MAIN)()); >> SDK\inc\main.h
+          echo IMPORT void nativeInit(UINT64 hash); >> SDK\inc\main.h
+          echo IMPORT void nativePush64(UINT64 val); >> SDK\inc\main.h
+          echo IMPORT PUINT64 nativeCall(); >> SDK\inc\main.h
+          echo static void WAIT(DWORD time) { scriptWait(time); } >> SDK\inc\main.h
+          echo IMPORT void scriptWait(DWORD time); >> SDK\inc\main.h
+          echo IMPORT void keyboardHandlerRegister(KeyboardHandler handler); >> SDK\inc\main.h
+          echo IMPORT void keyboardHandlerUnregister(KeyboardHandler handler); >> SDK\inc\main.h
+          echo IMPORT int getGameVersion(); >> SDK\inc\main.h
+          echo IMPORT BYTE *getScriptHandleBaseAddress(int handle); >> SDK\inc\main.h
+          echo IMPORT int worldGetAllVehicles(int *arr, int arrSize); >> SDK\inc\main.h
+          echo IMPORT int worldGetAllPeds(int *arr, int arrSize); >> SDK\inc\main.h
+          echo IMPORT int worldGetAllObjects(int *arr, int arrSize); >> SDK\inc\main.h
+          echo IMPORT int worldGetAllPickups(int *arr, int arrSize); >> SDK\inc\main.h
+
+          echo #pragma once > SDK\inc\types.h
+          echo #include ^<windows.h^> >> SDK\inc\types.h
+          echo typedef DWORD Void; >> SDK\inc\types.h
+          echo typedef int Any; >> SDK\inc\types.h
+          echo typedef unsigned int uint; >> SDK\inc\types.h
+          echo typedef int Hash; >> SDK\inc\types.h
+          echo typedef int BOOL; >> SDK\inc\types.h
+          echo typedef int Entity; >> SDK\inc\types.h
+          echo typedef int Player; >> SDK\inc\types.h
+          echo typedef int FireId; >> SDK\inc\types.h
+          echo typedef int Ped; >> SDK\inc\types.h
+          echo typedef int Vehicle; >> SDK\inc\types.h
+          echo typedef int Cam; >> SDK\inc\types.h
+          echo typedef int CarGenerator; >> SDK\inc\types.h
+          echo typedef int Group; >> SDK\inc\types.h
+          echo typedef int Train; >> SDK\inc\types.h
+          echo typedef int Pickup; >> SDK\inc\types.h
+          echo typedef int Object; >> SDK\inc\types.h
+          echo typedef int Weapon; >> SDK\inc\types.h
+          echo typedef int Interior; >> SDK\inc\types.h
+          echo typedef int Blip; >> SDK\inc\types.h
+          echo typedef int Texture; >> SDK\inc\types.h
+          echo typedef int TextureDict; >> SDK\inc\types.h
+          echo typedef int CoverPoint; >> SDK\inc\types.h
+          echo typedef int Camera; >> SDK\inc\types.h
+          echo typedef int TaskSequence; >> SDK\inc\types.h
+          echo typedef int ColourIndex; >> SDK\inc\types.h
+          echo typedef int Sphere; >> SDK\inc\types.h
+          echo typedef int ScrHandle; >> SDK\inc\types.h
+          echo typedef struct { float x; DWORD _paddingx; float y; DWORD _paddingy; float z; DWORD _paddingz; } Vector3; >> SDK\inc\types.h
+
+          curl -L -f -o SDK\inc\natives.h "https://raw.githubusercontent.com/crosire/scripthookvdotnet/main/source/sdk/inc/natives.h"
+
+          echo LIBRARY ScriptHookV.dll > SDK\lib\ScriptHookV.def
+          echo EXPORTS >> SDK\lib\ScriptHookV.def
+          echo scriptRegister >> SDK\lib\ScriptHookV.def
+          echo scriptRegisterAdditionalThread >> SDK\lib\ScriptHookV.def
+          echo scriptUnregister >> SDK\lib\ScriptHookV.def
+          echo nativeInit >> SDK\lib\ScriptHookV.def
+          echo nativePush64 >> SDK\lib\ScriptHookV.def
+          echo nativeCall >> SDK\lib\ScriptHookV.def
+          echo scriptWait >> SDK\lib\ScriptHookV.def
+          echo keyboardHandlerRegister >> SDK\lib\ScriptHookV.def
+          echo keyboardHandlerUnregister >> SDK\lib\ScriptHookV.def
+          echo getGameVersion >> SDK\lib\ScriptHookV.def
+          echo getScriptHandleBaseAddress >> SDK\lib\ScriptHookV.def
+          echo worldGetAllVehicles >> SDK\lib\ScriptHookV.def
+          echo worldGetAllPeds >> SDK\lib\ScriptHookV.def
+          echo worldGetAllObjects >> SDK\lib\ScriptHookV.def
+          echo worldGetAllPickups >> SDK\lib\ScriptHookV.def
+          lib /def:SDK\lib\ScriptHookV.def /out:SDK\lib\ScriptHookV.lib /machine:x64
+        shell: cmd
+
       - name: Compile ASI
         run: |
           cl /O2 /LD /EHsc /std:c++17 /I"SDK/inc" main.cpp SDK/lib/ScriptHookV.lib /Fe:"GTA5_Enhanced_RP.asi"
+        shell: cmd
 
       - name: Upload ASI Artifact
         uses: actions/upload-artifact@v4
